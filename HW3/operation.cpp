@@ -1,22 +1,11 @@
 #include <iostream>
 #include <cstdlib>
+#include <stdexcept>
+#include <utility>
+
 #include "element.h"
 #include "operation.h"
 
-using namespace std;
-
-/*
-    Operation(const string& element) - Parses a 3-token equation string (e.g. "4.6 - 99")
-        Throws InvalidElement if fewer than 3 tokens are present, or if the string has excess trailing variables
-        Throws InvalidOperator if the operator is invalid
-        Note: ensure that there are no memory leaks if the Element creation fails midway
-        to do: 
-        -break into tokens by delimeter(a space) (toToken(string&)?)
-            --> toElement?
-        -convert into correct types(of type Element and char)(Operation(Element&, char, Element&))
-            (i think this would work? thereby loads the correct type )
-        -load into 
-*/
 Operation::Operation(const std::string& element){
     this->fullStr = element;
     toToken();
@@ -82,7 +71,7 @@ void Operation::toToken(){
     toElement(left, right);
 }
 
-void Operation::toElement(string left, string right){
+void Operation::toElement(std::string left, std::string right){
     Element leftElement(left);
     Element rightElement(right);
 
@@ -118,8 +107,8 @@ int Operation::IntValue() const{
         break;
     
     case '/':
-        if(leftElem->IntValue() == 0){
-            std::cerr << "Error: cannot divide by zero." << endl;
+        if(rightElem->IntValue() == 0){
+            std::cerr << "Error: cannot divide by zero." << std::endl;
             exit(4);
         }
         solution = leftElem->IntValue() / rightElem->IntValue();
@@ -153,15 +142,15 @@ double Operation::DoubleValue() const{
         break;
     
     case '/':
-        if(leftElem->DoubleValue() == 0.0){
-            std::cerr << "Error: cannot divide by zero." << endl;
+        if(rightElem->DoubleValue() == 0.0){
+            std::cerr << "Error: cannot divide by zero." << std::endl;
             exit(4);
         }
         solution = leftElem->DoubleValue() / rightElem->DoubleValue();
         break;
     
     case '%':
-        std::cerr << "Error: cannot compute modulo on type Double." << endl;
+        std::cerr << "Error: cannot compute modulo on type Double." << std::endl;
         exit(4);
         break; 
     default:
