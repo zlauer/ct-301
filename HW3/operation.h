@@ -48,9 +48,9 @@ class Operation : public Element{
     A similar Clone() method should be added to your Element class that returns a new heap-allocated copy of the current Element object
     */
 
-        double Value() const : public virtual Element{};
-        int IntValue() const : public virtual Element{};
-        double DoubleValue() const : public virtual Element{};
-        bool IsDouble() const : public virtual Element{};
-        Element* Clone() const : public virtual Element{};
+        double Value() const override;
+        int IntValue() const override;
+        double DoubleValue() override;
+        bool IsDouble() const override;
+        Element* Clone() const override;
 }
