@@ -370,7 +370,7 @@ Element::Element(const std::string& newVal){
         
 
     }catch(const std::invalid_argument& e){
-        std::invalid_argument("Invalid argument.");
+        throw std::invalid_argument("Invalid argument.");
         exit(0);
     }
 

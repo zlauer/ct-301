@@ -15,6 +15,7 @@ Operation::Operation(const std::string& element){
 Operation::Operation(const Element& leftElem, char op, const Element& rightElem){
     this->leftElem = leftElem.Clone();
     this->op = op;
+    CheckOperator();
     this->rightElem = rightElem.Clone();
 
 }
@@ -86,8 +87,7 @@ void Operation::CheckOperator(){
         op != '*' &&
         op != '/' &&
         op != '%'){
-            std::cerr << "Error: incorrect operator type." << std::endl;
-            exit(4);
+            throw std::invalid_argument("Error: incorrect operator type");
         }
 }
 

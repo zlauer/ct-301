@@ -9,4 +9,6 @@ class Exceptions{
     DivideByZeroError - Inherits from std::domain_error, is thrown when division or modulo by zero is attempted
     ModuloByDoubleError - Inherits from std::domain_error, is thrown when modulo with doubles is attempted
     */
+
+    
 }
