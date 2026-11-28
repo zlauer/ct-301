@@ -8,11 +8,12 @@ class Operation : public Element{
         Element* leftElem;
         char op;
         Element* rightElem;
+        std::string& fullStr;
 
            /* HELPER FUNCTIONS */
 
-        void toToken(){};
-        void toElement(){};
+        void toToken();
+        void toElement();
 
     public:
     /*
@@ -33,7 +34,7 @@ class Operation : public Element{
         Operation(const Element& leftElem, char op, const Element& rightElem);
         Operation(const Operation& other);
         Operation& operator=(Operation);
-        ~Operator();
+        ~Operation() override;
 
     /*
     virtual double Value() const override - Evaluates the left and right elements and performs integer or floating-point math depending on 
@@ -53,4 +54,6 @@ class Operation : public Element{
         double DoubleValue() override;
         bool IsDouble() const override;
         Element* Clone() const override;
-}
+};
+
+#endif

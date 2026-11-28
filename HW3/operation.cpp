@@ -1,12 +1,7 @@
 #include <iostream>
 #include <cstdlib>
 #include "element.h"
-
-Element* leftElem;
-Element* rightElem;
-char op;
-// might need to be pointers instead of straight up Element types
-
+#include "operation.h"
 
 /*
     Operation(const string& element) - Parses a 3-token equation string (e.g. "4.6 - 99")
@@ -21,22 +16,59 @@ char op;
         -load into 
 */
 Operation::Operation(const std::string& element){
+    this->fullStr = element;
 
 }
 
 Operation::Operation(const Element& leftElem, char op, const Element& rightElem){
-    this->leftElem = leftElem;
+    this->leftElem = leftElem.Clone();
     this->op = op;
-    this->rightElem = rightElem;
+    this->rightElem = rightElem.Clone();
 
 }
 
-Operation::Operation(const Operation& other){
 
+// documentation of help found at HW3/doc.md
+Operation::Operation(const Operation& other){
+    this->leftElem = other.leftElem->Clone();
+    this->op = other.op;
+    this->rightElem = other.rightElem->Clone();
 }
 
 Operation& operator=(Operation){
 
+}
+
+void toToken(){
+
+    std::string& left;
+    std::string& right;
+
+    size_t firstSpace = fullStr.find(' ');
+
+    if (firstSpace == std::string::npos) {
+        throw std::invalid_argument("Invalid expression.");
+    }
+
+    size_t secondSpace = fullStr.find(' ', firstSpace + 1);
+
+    if (secondSpace == std::string::npos) {
+        throw std::invalid_argument("Invalid expression.");
+    }
+
+    left = fullStr.substr(0, firstSpace);
+    op = fullStr.at(firstSpace + 1);
+    right = fullStr.substr(secondSpace + 1);
+
+    toElement(left, right);
+}
+
+void toElement(string left, string right){
+    Element leftElement(left);
+    Element rightElement(right);
+
+    this->leftElem = leftElement.Clone();
+    this->rightElem = rightElement.Clone();
 }
 
 // the idea here seems to be to call the appropriate evaluation function depending on type
@@ -50,11 +82,69 @@ double Operation::Value() const{
 
 /* CALCULATION FUNCTIONS */
 //  integer arithmetic
-int Operation::IntValue() const{}
+int Operation::IntValue() const{
+    switch (op.at(0))
+    {
+    case '+':
+        solution = leftElem + rightElem;
+        break;
+    
+    case '-':
+        solution = leftElem - rightElem;
+        break;
+    
+    case '*':
+        solution = leftElem * rightElem;
+        break;
+    
+    case '/':
+        if(leftElem.Value() == 0){
+            std::cerr << "Error: cannot divide by zero." << endl;
+            exit(4);
+        }
+        solution = leftElem / rightElem;
+        break;
+    
+    case '%':
+        solution = leftElem % rightElem;
+        break; 
+    default:
+        break;
+    }
+}
 
 
 //  double arithmetic
 double Operation::DoubleValue() const{
+    switch (op.at(0))
+    {
+    case '+':
+        solution = leftElem + rightElem;
+        break;
+    
+    case '-':
+        solution = leftElem - rightElem;
+        break;
+    
+    case '*':
+        solution = leftElem * rightElem;
+        break;
+    
+    case '/':
+        if(leftElement.Value() == 0){
+            std::cerr << "Error: cannot divide by zero." << endl;
+            exit(4);
+        }
+        solution = leftElem / rightElem;
+        break;
+    
+    case '%':
+        std::cerr << "Error: cannot compute modulo on type Double." << endl;
+        exit(4)
+        break; 
+    default:
+        break;
+    }
     
 }
 
@@ -69,4 +159,6 @@ bool Operation::IsDouble() const{
     bc we're working with Element's to begin with
 */
 
-Element* Operation::Clone() cont{}
+Element* Operation::Clone() cont{
+    return new Operation(*this);
+}

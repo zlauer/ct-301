@@ -2,6 +2,7 @@
 #define ELEMENT_H_INCLUDED
 
 #include <iostream>
+#include <string>
 
 enum class ElementType { NONE, INT, DOUBLE, STRING };
 
@@ -11,14 +12,13 @@ class Element {
     double doubleValue = 0.0;
     int intValue = 0.0;
     std::string strVal;
-    Element* val;
 
     Element() = default;
     Element(int newInt);
     Element(double newDouble);
     Element(const std::string& newVal);
     virtual Element* Clone() const;
-    ~Element() = default;
+    virtual ~Element() = default;
 
     virtual double Value() const;
     virtual double DoubleValue() const;
