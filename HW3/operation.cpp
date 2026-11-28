@@ -68,6 +68,7 @@ void Operation::toToken(){
     op = fullStr.at(firstSpace + 1);
     right = fullStr.substr(secondSpace + 1);
 
+    CheckOperator();
     toElement(left, right);
 }
 
@@ -77,6 +78,17 @@ void Operation::toElement(std::string left, std::string right){
 
     this->leftElem = leftElement.Clone();
     this->rightElem = rightElement.Clone();
+}
+
+void Operation::CheckOperator(){
+    if(op != '+' &&
+        op != '-' &&
+        op != '*' &&
+        op != '/' &&
+        op != '%'){
+            std::cerr << "Error: incorrect operator type." << std::endl;
+            exit(4);
+        }
 }
 
 // the idea here seems to be to call the appropriate evaluation function depending on type
@@ -130,23 +142,23 @@ double Operation::DoubleValue() const{
     switch (op)
     {
     case '+':
-        solution = leftElem->DoubleValue() + rightElem->DoubleValue();
+        solution = leftElem->Value() + rightElem->Value();
         break;
     
     case '-':
-        solution = leftElem->DoubleValue() - rightElem->DoubleValue();
+        solution = leftElem->Value() - rightElem->Value();
         break;
     
     case '*':
-        solution = leftElem->DoubleValue() * rightElem->DoubleValue();
+        solution = leftElem->Value() * rightElem->Value();
         break;
     
     case '/':
-        if(rightElem->DoubleValue() == 0.0){
+        if(rightElem->Value() == 0.0){
             std::cerr << "Error: cannot divide by zero." << std::endl;
             exit(4);
         }
-        solution = leftElem->DoubleValue() / rightElem->DoubleValue();
+        solution = leftElem->Value() / rightElem->Value();
         break;
     
     case '%':

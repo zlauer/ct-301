@@ -15,6 +15,7 @@ class Operation : public Element{
 
         void toToken();
         void toElement(std::string left, std::string right);
+        void CheckOperator();
 
     public:
         Operation() = default;
