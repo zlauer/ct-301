@@ -35,11 +35,11 @@ Operation::Operation(const Operation& other){
     this->rightElem = other.rightElem->Clone();
 }
 
-Operation& operator=(Operation){
+Operation::Operation& operator=(Operation){
 
 }
 
-void toToken(){
+void Operation::toToken(){
 
     std::string& left;
     std::string& right;
@@ -63,7 +63,7 @@ void toToken(){
     toElement(left, right);
 }
 
-void toElement(string left, string right){
+void Operation::toElement(string left, string right){
     Element leftElement(left);
     Element rightElement(right);
 
@@ -73,7 +73,7 @@ void toElement(string left, string right){
 
 // the idea here seems to be to call the appropriate evaluation function depending on type
 double Operation::Value() const{
-    if(IsDouble == true){
+    if(IsDouble() == true){
         return DoubleValue();
     }
     return IntValue()
@@ -159,6 +159,7 @@ bool Operation::IsDouble() const{
     bc we're working with Element's to begin with
 */
 
-Element* Operation::Clone() cont{
+Element* Operation::Clone() const{
     return new Operation(*this);
 }
+

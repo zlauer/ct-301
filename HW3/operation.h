@@ -13,7 +13,7 @@ class Operation : public Element{
            /* HELPER FUNCTIONS */
 
         void toToken();
-        void toElement();
+        void toElement(std::string left, std::string right);
 
     public:
     /*
@@ -51,7 +51,7 @@ class Operation : public Element{
 
         double Value() const override;
         int IntValue() const override;
-        double DoubleValue() override;
+        double DoubleValue() const override;
         bool IsDouble() const override;
         Element* Clone() const override;
 };
