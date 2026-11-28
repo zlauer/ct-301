@@ -8,7 +8,8 @@ class Operation : public Element{
         Element* leftElem;
         char op;
         Element* rightElem;
-        std::string& fullStr;
+        Element solution;
+        std::string fullStr;
 
            /* HELPER FUNCTIONS */
 

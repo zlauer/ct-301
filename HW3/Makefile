@@ -11,10 +11,10 @@ Debug = -g
 HWNUM = HW3
 
 # Rename this to the name of your main file
-SRC = calc.cpp element.cpp
+SRC = calc.cpp element.cpp operation.cpp
 MAIN = calc.cpp
-HEADER =  element.h
-OBJ = element.o
+HEADER =  element.h operation.h
+OBJ = element.o operation.o
 
 #Update this with your first and last name
 TARNAME = zoe_lauer

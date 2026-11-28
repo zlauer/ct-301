@@ -3,6 +3,8 @@
 #include "element.h"
 #include "operation.h"
 
+using namespace std;
+
 /*
     Operation(const string& element) - Parses a 3-token equation string (e.g. "4.6 - 99")
         Throws InvalidElement if fewer than 3 tokens are present, or if the string has excess trailing variables
@@ -17,6 +19,7 @@
 */
 Operation::Operation(const std::string& element){
     this->fullStr = element;
+    toToken();
 
 }
 
@@ -35,14 +38,19 @@ Operation::Operation(const Operation& other){
     this->rightElem = other.rightElem->Clone();
 }
 
-Operation::Operation& operator=(Operation){
+Operation::~Operation() {
+    delete leftElem;
+    delete rightElem;
+}
 
+Operation& Operation::operator=(Operation){
+    
 }
 
 void Operation::toToken(){
 
-    std::string& left;
-    std::string& right;
+    std::string left;
+    std::string right;
 
     size_t firstSpace = fullStr.find(' ');
 
@@ -76,37 +84,37 @@ double Operation::Value() const{
     if(IsDouble() == true){
         return DoubleValue();
     }
-    return IntValue()
+    return IntValue();
 
 }
 
 /* CALCULATION FUNCTIONS */
 //  integer arithmetic
 int Operation::IntValue() const{
-    switch (op.at(0))
+    switch (op)
     {
     case '+':
-        solution = leftElem + rightElem;
+        solution = leftElem->Value() + rightElem->Value();
         break;
     
     case '-':
-        solution = leftElem - rightElem;
+        solution = leftElem->Value() - rightElem->Value();
         break;
     
     case '*':
-        solution = leftElem * rightElem;
+        solution = leftElem->Value() * rightElem->Value();
         break;
     
     case '/':
-        if(leftElem.Value() == 0){
+        if(leftElem->Value() == 0){
             std::cerr << "Error: cannot divide by zero." << endl;
             exit(4);
         }
-        solution = leftElem / rightElem;
+        solution = leftElem->Value() / rightElem->Value();
         break;
     
     case '%':
-        solution = leftElem % rightElem;
+        solution = leftElem->Value() % rightElem->Value();
         break; 
     default:
         break;
@@ -116,31 +124,31 @@ int Operation::IntValue() const{
 
 //  double arithmetic
 double Operation::DoubleValue() const{
-    switch (op.at(0))
+    switch (op)
     {
     case '+':
-        solution = leftElem + rightElem;
+        solution = leftElem->Value() + rightElem->Value();
         break;
     
     case '-':
-        solution = leftElem - rightElem;
+        solution = leftElem->Value() - rightElem->Value();
         break;
     
     case '*':
-        solution = leftElem * rightElem;
+        solution = leftElem->Value() * rightElem->Value();
         break;
     
     case '/':
-        if(leftElement.Value() == 0){
+        if(leftElem->Value() == 0){
             std::cerr << "Error: cannot divide by zero." << endl;
             exit(4);
         }
-        solution = leftElem / rightElem;
+        solution = leftElem->Value() / rightElem->Value();
         break;
     
     case '%':
         std::cerr << "Error: cannot compute modulo on type Double." << endl;
-        exit(4)
+        exit(4);
         break; 
     default:
         break;
@@ -149,7 +157,7 @@ double Operation::DoubleValue() const{
 }
 
 bool Operation::IsDouble() const{
-    if(leftElem.type == Element::INT && rightElem.type_ == ElementType::INT){
+    if(leftElem->type_ == ElementType::INT && rightElem->type_ == ElementType::INT){
         return false;
     }
     return true;
