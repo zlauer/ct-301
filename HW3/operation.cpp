@@ -32,7 +32,7 @@ Operation::Operation(const Element& leftElem, char op, const Element& rightElem)
 
 
 // documentation of help found at HW3/doc.md
-Operation::Operation(const Operation& other){
+Operation::Operation(const Operation& other) : Element(other){
     this->leftElem = other.leftElem->Clone();
     this->op = other.op;
     this->rightElem = other.rightElem->Clone();
@@ -43,8 +43,19 @@ Operation::~Operation() {
     delete rightElem;
 }
 
-Operation& Operation::operator=(Operation){
-    
+Operation& Operation::operator=(Operation other){
+    using std::swap;
+
+    swap(static_cast<Element&>(*this),
+         static_cast<Element&>(other));
+
+    swap(leftElem, other.leftElem);
+    swap(op, other.op);
+    swap(rightElem, other.rightElem);
+    swap(solution, other.solution);
+    swap(fullStr, other.fullStr);
+
+    return *this;
 }
 
 void Operation::toToken(){
@@ -91,59 +102,62 @@ double Operation::Value() const{
 /* CALCULATION FUNCTIONS */
 //  integer arithmetic
 int Operation::IntValue() const{
+    int solution = 0;
     switch (op)
     {
     case '+':
-        solution = leftElem->Value() + rightElem->Value();
+        solution = leftElem->IntValue() + rightElem->IntValue();
         break;
     
     case '-':
-        solution = leftElem->Value() - rightElem->Value();
+        solution = leftElem->IntValue() - rightElem->IntValue();
         break;
     
     case '*':
-        solution = leftElem->Value() * rightElem->Value();
+        solution = leftElem->IntValue() * rightElem->IntValue();
         break;
     
     case '/':
-        if(leftElem->Value() == 0){
+        if(leftElem->IntValue() == 0){
             std::cerr << "Error: cannot divide by zero." << endl;
             exit(4);
         }
-        solution = leftElem->Value() / rightElem->Value();
+        solution = leftElem->IntValue() / rightElem->IntValue();
         break;
     
     case '%':
-        solution = leftElem->Value() % rightElem->Value();
+        solution = leftElem->IntValue() % rightElem->IntValue();
         break; 
     default:
         break;
     }
+    return solution;
 }
 
 
 //  double arithmetic
 double Operation::DoubleValue() const{
+    double solution = 0.0;
     switch (op)
     {
     case '+':
-        solution = leftElem->Value() + rightElem->Value();
+        solution = leftElem->DoubleValue() + rightElem->DoubleValue();
         break;
     
     case '-':
-        solution = leftElem->Value() - rightElem->Value();
+        solution = leftElem->DoubleValue() - rightElem->DoubleValue();
         break;
     
     case '*':
-        solution = leftElem->Value() * rightElem->Value();
+        solution = leftElem->DoubleValue() * rightElem->DoubleValue();
         break;
     
     case '/':
-        if(leftElem->Value() == 0){
+        if(leftElem->DoubleValue() == 0.0){
             std::cerr << "Error: cannot divide by zero." << endl;
             exit(4);
         }
-        solution = leftElem->Value() / rightElem->Value();
+        solution = leftElem->DoubleValue() / rightElem->DoubleValue();
         break;
     
     case '%':
@@ -153,7 +167,7 @@ double Operation::DoubleValue() const{
     default:
         break;
     }
-    
+    return solution;
 }
 
 bool Operation::IsDouble() const{
