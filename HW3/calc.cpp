@@ -75,9 +75,11 @@ int main(int argc, char* argv[]){
     // HW3 - functionality change
     argumentChecker(argc, argv);
 
-    Operation operation(fullOperation);
+    if(!fullOperation.empty()){
+        Operation operation(fullOperation);
+        std::cout << operation << endl;
+    }
 
-    std::cout << operation << endl;
     
     return 0;
 }
