@@ -352,29 +352,42 @@ Element::Element(double newDouble){
 
 }
 
-Element::Element(const std::string& newVal){
-    /*  Parses and validates the string input, setting the Element to store either 
-    a double or an integer depending on the formatted input. Throws a std::invalid_argument 
-    exception if the string argument cannot be parsed as a valid number. */
+
+Element::Element(const std::string& newVal) {
     this->strVal = newVal;
-    try{
-        //goal is to parse it into an integer or a double -- basically conversion()
-        if(IsDouble() == true){
-            this->doubleValue = std::stod(newVal);
-            this->type_ = ElementType::DOUBLE;
-        } else {
-            this->intValue = std::stoi(newVal);
+
+    std::size_t processed = 0;
+
+    try {
+        int value = std::stoi(newVal, &processed);
+
+        if (processed == newVal.length()) {
+            this->intValue = value;
             this->type_ = ElementType::INT;
+            return;
         }
+    }
+    catch (const std::invalid_argument&) {
+        // Not an integer. We'll try converting it to a double.
+    }
+    processed = 0;
 
-        
+    try {
+        double value = std::stod(newVal, &processed);
 
-    }catch(const std::invalid_argument& e){
-        throw std::invalid_argument("Invalid argument.");
-        exit(0);
+        if (processed == newVal.length()) {
+            this->doubleValue = value;
+            this->type_ = ElementType::DOUBLE;
+            return;
+        }
+    }
+    catch (const std::invalid_argument&) {
+        // Neither conversion worked.
     }
 
+    throw std::invalid_argument("Invalid numeric operand: " + newVal);
 }
+
 
 // in creating this I think? this is how Clone() is supposed to work?
 Element* Element::Clone() const{
