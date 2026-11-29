@@ -6,9 +6,12 @@ REQUIRED = -Wall -Wextra -Werror -Wfatal-errors
 # You can Modify the Compiler below Compiler 
 GPPFlags = $(REQUIRED) -std=c++20
 Debug = -g
+# QT specific flags
+QT_CFLAGS = $(shell pkg-config --cflags Qt5Widgets)
+QT_LIBS = $(shell pkg-config --libs Qt5Widgets)
 
 # source and output names
-HWNUM = HW4
+HWNUM = HW5
 
 # Rename this to the name of your main file
 SRC = calc.cpp element.cpp operation.cpp parser.cpp
@@ -19,10 +22,15 @@ OBJ = element.o operation.o parser.o
 #Update this with your first and last name
 TARNAME = zoe_lauer
 
+GUI_SRC = GUI/main.cpp GUI/calculator.cpp
+GUI_HEADER = GUI/calculatorwindow.h
+GUI_TARGET = calculator_gui
 # Target Name. This will be the name of the executable created by running "Make"
 TARGET = calculator
 # The DEFAULT_GOAL variable will make it so that running "make" without any arguments will run "make calculator"
-.DEFAULT_GOAL := $(Target)
+.DEFAULT_GOAL := all
+
+all: $(TARGET) $(GUI_TARGET)
 
 # compile
 $(TARGET): $(HWNUM).a
