@@ -51,9 +51,10 @@ Operation& Operation::operator=(Operation other){
 
 std::ostream& operator<<(std::ostream& os, const Operation& operation){
     os << "(" << operation.leftElem->Value() <<
-        operation.op <<
+        " " << operation.op << " " <<
         operation.rightElem->Value() << ")"
-        << std::endl;
+        << " = "
+        << operation.Value();
     
     return os;
 }

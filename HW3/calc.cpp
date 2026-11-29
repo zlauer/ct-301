@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <vector>
 #include "element.h"
+#include "operation.h"
 using namespace std;
 
 //HW3 - remove Element variables when the time calls for it?
@@ -25,7 +26,8 @@ void openFile(string fileName){
     while (getline(inFS, fileLine))
     {
         // overload of argumentChecker()
-        fullOperation = fileLine;
+        Operation operation(fileLine);
+        std::cout << operation << endl;
 
     }
     if(!inFS.eof()){
@@ -45,8 +47,13 @@ void argumentChecker(int count, char* arguments[]){
         fileName = arguments[1];
         openFile(fileName);
     } else {
-        fullOperation = arguments;
-        
+        for (int i = 1; i < count; i++) {
+            fullOperation += arguments[i];
+
+            if (i < count - 1) {
+                fullOperation += " ";
+            }
+        }
     }
     
 }
@@ -68,7 +75,9 @@ int main(int argc, char* argv[]){
     // HW3 - functionality change
     argumentChecker(argc, argv);
 
-    Operation(fullOperation);
+    Operation operation(fullOperation);
+
+    std::cout << operation << endl;
     
     return 0;
 }
