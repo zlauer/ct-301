@@ -166,6 +166,12 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
         this, [this]() {
             ClearButtonClicked();
         });
+
+/*      EVENT:  EQUAL BUTTON CLICKED        */
+        connect(button_eq, &QPushButton::clicked,
+        this, [this]() {
+            EqualButtonClicked();
+        });
 }
 
 void CalculatorWindow::NumberButtonClicked(const QString &number)
@@ -185,4 +191,13 @@ void CalculatorWindow::OperatorButtonClicked(const QString &op)
 void CalculatorWindow::ClearButtonClicked(){
     display->setText("");
     equation = "";
+}
+
+void CalculatorWindow::EqualButtonClicked(){
+    std::string solution = equation.toStdString();
+
+    Parser parsed(solution);
+
+    QString output = QString::fromStdString(solution);
+    display->setText(output.Value());
 }
