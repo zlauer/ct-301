@@ -3,10 +3,11 @@
 
 #include "element.h"
 #include "operation.h"
+#include "parser.h"
 
 using namespace std;
 
-Element* Parse::Parse(const string& equationStr){
+Element* Parser::Parse(const string& equationStr){
 
 }
 
