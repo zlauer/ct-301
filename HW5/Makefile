@@ -32,9 +32,16 @@ TARGET = calculator
 
 all: $(TARGET) $(GUI_TARGET)
 
+gui: $(GUI_TARGET)
+
+
+
 # compile
 $(TARGET): $(HWNUM).a
 	$(GPP) $(GPPFlags) -o $(TARGET) $(MAIN) $<
+
+$(GUI_TARGET): $(GUI_SRC) $(GUI_HEADER) $(HWNUM).a
+	$(GPP) $(GPPFlags) $(QT_CFLAGS) -o $@ $(GUI_SRC) $(HWNUM).a $(QT_LIBS)
 
 %.o: %.cpp $(HEADER)
 	$(GPP) $(GPPFlags) -c $< -o $@
@@ -45,8 +52,10 @@ $(HWNUM).a: $(OBJ)
 # clean
 # Running make clean should clean up any unnecessary components
 clean:
-	rm -f $(TARGET) *.o *.a
+	rm -f $(TARGET) $(GUI_TARGET) *.o *.a
 	@echo "Removed all object files."
+
+.PHONY: all gui clean
 
 # Debug option "make debug". This enables the GNU Debugger "gdb"
 debug: $(SRC)
