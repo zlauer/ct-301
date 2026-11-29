@@ -5,6 +5,7 @@
 #include <vector>
 #include "element.h"
 #include "operation.h"
+#include "parser.h"
 using namespace std;
 
 //HW3 - remove Element variables when the time calls for it?

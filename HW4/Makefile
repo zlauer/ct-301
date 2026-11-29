@@ -8,13 +8,13 @@ GPPFlags = $(REQUIRED) -std=c++20
 Debug = -g
 
 # source and output names
-HWNUM = HW3
+HWNUM = HW4
 
 # Rename this to the name of your main file
-SRC = calc.cpp element.cpp operation.cpp
+SRC = calc.cpp element.cpp operation.cpp parser.cpp
 MAIN = calc.cpp
-HEADER =  element.h operation.h
-OBJ = element.o operation.o
+HEADER =  element.h operation.h parser.h
+OBJ = element.o operation.o parser.o
 
 #Update this with your first and last name
 TARNAME = zoe_lauer
