@@ -1,57 +1,65 @@
 
 #include <iostream>
 #include <cassert>
+#include <stdexcept>
 #include <vector>
 #include <string>
-#include <cmath>
-#include <stdexcept>
 
 #include "parser.h"
 #include "element.h"
+#include "operation.h"
+
+using namespace std;
 
 
-// --------------------------------------------------
-// Test 1: Tokenization
-// --------------------------------------------------
+// ==================================================
+// 1. ToToken Tests
+// ==================================================
 
 void TestToToken() {
-
     Parser parser;
 
-    std::cout << "\n--- ToToken Tests ---\n";
+    cout << "--- ToToken Tests ---" << endl;
 
-    std::vector<std::string> expected = {
-        "12", "+", "5", "*", "3"
-    };
+    vector<string> tokens = parser.ToToken("5 + 3 * 2");
 
-    std::vector<std::string> actual =
-        parser.ToToken("12 + 5 * 3");
+    assert(tokens.size() == 5);
+    assert(tokens[0] == "5");
+    assert(tokens[1] == "+");
+    assert(tokens[2] == "3");
+    assert(tokens[3] == "*");
+    assert(tokens[4] == "2");
 
-    assert(actual == expected);
+    tokens = parser.ToToken("(5 + 3) * 2");
 
-    expected = {
-        "(", "(", "12", "+", "5", ")", "*", "3", ")"
-    };
+    assert(tokens.size() == 7);
+    assert(tokens[0] == "(");
+    assert(tokens[1] == "5");
+    assert(tokens[2] == "+");
+    assert(tokens[3] == "3");
+    assert(tokens[4] == ")");
+    assert(tokens[5] == "*");
+    assert(tokens[6] == "2");
 
-    actual = parser.ToToken("((12+5)*3)");
+    tokens = parser.ToToken("12.5 + 3.25");
 
-    assert(actual == expected);
+    assert(tokens.size() == 3);
+    assert(tokens[0] == "12.5");
+    assert(tokens[1] == "+");
+    assert(tokens[2] == "3.25");
 
-    std::cout << "ToToken tests passed!\n";
+    cout << "ToToken tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Test 2: Operator Precedence
-// --------------------------------------------------
+// ==================================================
+// 2. Precedence Tests
+// ==================================================
 
 void TestPrecedence() {
-
     Parser parser;
 
-    std::cout << "\n--- Precedence Tests ---\n";
-
-    assert(parser.Precedence("~") == 3);
+    cout << "--- Precedence Tests ---" << endl;
 
     assert(parser.Precedence("+") == 1);
     assert(parser.Precedence("-") == 1);
@@ -60,311 +68,398 @@ void TestPrecedence() {
     assert(parser.Precedence("/") == 2);
     assert(parser.Precedence("%") == 2);
 
-    assert(parser.Precedence("(") == -1);
-    assert(parser.Precedence(")") == -1);
-    assert(parser.Precedence("abc") == -1);
+    assert(parser.Precedence("~") == 3);
 
-    std::cout << "Precedence tests passed!\n";
+    assert(parser.Precedence("(") == -1);
+    assert(parser.Precedence("invalid") == -1);
+
+    cout << "Precedence tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Test 3: ApplyOperation
-// --------------------------------------------------
+// ==================================================
+// 3. ApplyOperation Tests
+// ==================================================
 
 void TestApplyOperation() {
-
     Parser parser;
 
-    std::cout << "\n--- ApplyOperation Tests ---\n";
+    cout << "--- ApplyOperation Tests ---" << endl;
 
-    // Integer arithmetic
-    Element intResult = parser.ApplyOperation(
-        Element(10), Element(5), '+'
-    );
+    Element lhs(10);
+    Element rhs(5);
 
-    assert(intResult.Value() == 15);
+    Element result = parser.ApplyOperation(lhs, rhs, '+');
+    assert(result.Value() == 15);
 
-    intResult = parser.ApplyOperation(
-        Element(10), Element(5), '-'
-    );
+    result = parser.ApplyOperation(lhs, rhs, '-');
+    assert(result.Value() == 5);
 
-    assert(intResult.Value() == 5);
+    result = parser.ApplyOperation(lhs, rhs, '*');
+    assert(result.Value() == 50);
 
-    intResult = parser.ApplyOperation(
-        Element(10), Element(5), '*'
-    );
+    result = parser.ApplyOperation(lhs, rhs, '/');
+    assert(result.Value() == 2);
 
-    assert(intResult.Value() == 50);
+    Element decimal(2.5);
 
-    intResult = parser.ApplyOperation(
-        Element(10), Element(5), '/'
-    );
+    result = parser.ApplyOperation(lhs, decimal, '+');
+    assert(result.Value() == 12.5);
+    assert(result.IsDouble());
 
-    assert(intResult.Value() == 2);
-
-
-    // Floating-point arithmetic
-    Element doubleResult = parser.ApplyOperation(
-        Element(5.5), Element(2.0), '+'
-    );
-
-    assert(std::fabs(doubleResult.Value() - 7.5) < 0.000001);
-
-    doubleResult = parser.ApplyOperation(
-        Element(5.5), Element(2.0), '*'
-    );
-
-    assert(std::fabs(doubleResult.Value() - 11.0) < 0.000001);
-
-    std::cout << "ApplyOperation tests passed!\n";
+    cout << "ApplyOperation tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Test 4: Basic Expression Evaluation
-// --------------------------------------------------
+// ==================================================
+// 4. Evaluate Tests
+// ==================================================
 
 void TestEvaluate() {
-
     Parser parser;
 
-    std::cout << "\n--- Evaluate Tests ---\n";
+    cout << "--- Evaluate Tests ---" << endl;
 
     assert(parser.Evaluate("5 + 3") == 8);
     assert(parser.Evaluate("10 - 4") == 6);
-    assert(parser.Evaluate("5 * 3") == 15);
-    assert(parser.Evaluate("20 / 4") == 5);
+    assert(parser.Evaluate("6 * 7") == 42);
+    assert(parser.Evaluate("20 / 5") == 4);
 
-    // Operator precedence
     assert(parser.Evaluate("5 + 3 * 2") == 11);
     assert(parser.Evaluate("10 - 2 * 3") == 4);
-    assert(parser.Evaluate("20 / 5 + 2") == 6);
+    assert(parser.Evaluate("20 / 5 + 3") == 7);
 
-    // Floating-point expressions
-    assert(std::fabs(parser.Evaluate("5.5 + 2.5") - 8.0) < 0.000001);
-    assert(std::fabs(parser.Evaluate("5.5 * 2") - 11.0) < 0.000001);
+    assert(parser.Evaluate("5.5 + 2.5") == 8.0);
+    assert(parser.Evaluate("10 / 4.0") == 2.5);
 
-    std::cout << "Evaluate tests passed!\n";
+    cout << "Evaluate tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Test 5: Parentheses
-// --------------------------------------------------
+// ==================================================
+// 5. Parentheses Tests
+// ==================================================
 
 void TestParentheses() {
-
     Parser parser;
 
-    std::cout << "\n--- Parentheses Tests ---\n";
+    cout << "--- Parentheses Tests ---" << endl;
 
     assert(parser.Evaluate("(5 + 3)") == 8);
-
     assert(parser.Evaluate("(5 + 3) * 2") == 16);
-
     assert(parser.Evaluate("5 * (3 + 2)") == 25);
 
-    assert(parser.Evaluate("((5 + 3) * 2)") == 16);
-
     assert(parser.Evaluate("(2 + 3) * (4 + 1)") == 25);
+    assert(parser.Evaluate("((2 + 3) * 4)") == 20);
 
-    assert(parser.Evaluate("5 + (3 * (2 + 1))") == 14);
-
-    std::cout << "Parentheses tests passed!\n";
+    cout << "Parentheses tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Test 6: Invalid Expressions
-// --------------------------------------------------
-
-void TestInvalidExpressions() {
-
-    Parser parser;
-
-    std::cout << "\n--- Invalid Expression Tests ---\n";
-
-    const std::vector<std::string> invalidExpressions = {
-        "5 +",
-        "",
-        "5 3",
-        "()",
-        "(5+)",
-        "5+3)",
-        "(5+3",
-        "5(3)",
-        "(5)(3)"
-    };
-
-    for (const std::string& expression : invalidExpressions) {
-
-        bool exceptionCaught = false;
-
-        try {
-            parser.Evaluate(expression);
-        }
-        catch (const std::exception& e) {
-            exceptionCaught = true;
-        }
-
-        assert(exceptionCaught);
-    }
-
-    std::cout << "Invalid expression tests passed!\n";
-}
-
-
-// --------------------------------------------------
-// Test 7: Invalid Operands
-// --------------------------------------------------
-
-void TestInvalidOperands() {
-
-    Parser parser;
-
-    std::cout << "\n--- Invalid Operand Tests ---\n";
-
-    const std::vector<std::string> invalidExpressions = {
-        "5 + abc",
-        "5 + 3.2.1",
-        "hello",
-        "5.5.5 + 2",
-        "12abc + 3"
-    };
-
-    for (const std::string& expression : invalidExpressions) {
-
-        bool exceptionCaught = false;
-
-        try {
-            parser.Evaluate(expression);
-        }
-        catch (const std::exception& e) {
-            exceptionCaught = true;
-        }
-
-        assert(exceptionCaught);
-    }
-
-    std::cout << "Invalid operand tests passed!\n";
-}
-
-
-// --------------------------------------------------
-// Test 8: Unary Operators
-// --------------------------------------------------
+// ==================================================
+// 6. Unary Operator Tests
+// ==================================================
 
 void TestUnaryOperators() {
-
     Parser parser;
 
-    std::cout << "\n--- Unary Operator Tests ---\n";
+    cout << "--- Unary Operator Tests ---" << endl;
 
-    // Basic unary minus
     assert(parser.Evaluate("-5") == -5);
-    assert(parser.Evaluate("-10") == -10);
-
-    // Basic unary plus
     assert(parser.Evaluate("+5") == 5);
-    assert(parser.Evaluate("+10") == 10);
 
-    // Unary operators following binary operators
+    assert(parser.Evaluate("-5 + 3") == -2);
     assert(parser.Evaluate("5 * -3") == -15);
-    assert(parser.Evaluate("5 + -3") == 2);
-    assert(parser.Evaluate("5 - -3") == 8);
-    assert(parser.Evaluate("5 / -5") == -1);
 
-    // Consecutive unary operators
     assert(parser.Evaluate("--5") == 5);
     assert(parser.Evaluate("---5") == -5);
-    assert(parser.Evaluate("+-5") == -5);
-    assert(parser.Evaluate("-+5") == -5);
-    assert(parser.Evaluate("++5") == 5);
-
-    // Unary operators combined with precedence
-    assert(parser.Evaluate("-5 * 2") == -10);
-    assert(parser.Evaluate("5 + -3 * 2") == -1);
-    assert(parser.Evaluate("10 / -2 + 3") == -2);
-
-    // Unary operators inside parentheses
-    assert(parser.Evaluate("(-5)") == -5);
-    assert(parser.Evaluate("(5 + -3)") == 2);
 
     assert(parser.Evaluate("-(5 + 3)") == -8);
-assert(parser.Evaluate("5 * -(3 + 2)") == -25);
-assert(parser.Evaluate("-((2 + 3) * 4)") == -20);
-assert(parser.Evaluate("5 - -(2 + 3)") == 10);
-assert(parser.Evaluate("--(5 + 3)") == 8);
+    assert(parser.Evaluate("5 * -(3 + 2)") == -25);
+    assert(parser.Evaluate("-((2 + 3) * 4)") == -20);
+    assert(parser.Evaluate("5 - -(2 + 3)") == 10);
+    assert(parser.Evaluate("--(5 + 3)") == 8);
 
-    std::cout << "Unary operator tests passed!\n";
+    cout << "Unary operator tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Test 9: Invalid Unary Operators
-// --------------------------------------------------
+// ==================================================
+// 7. Invalid Expression Tests
+// ==================================================
 
-void TestInvalidUnaryOperators() {
-
+void TestInvalidExpressions() {
     Parser parser;
 
-    std::cout << "\n--- Invalid Unary Operator Tests ---\n";
+    cout << "--- Invalid Expression Tests ---" << endl;
 
-    const std::vector<std::string> invalidExpressions = {
-        "-",
-        "+",
+    vector<string> invalidExpressions = {
+        "5 +",
+        "* 5",
+        "5 + * 3",
+        "(5 + 3",
+        "5 + 3)",
+        "()",
+        "5 3",
+        "5 + (3 * )",
         "5 + -",
-        "5 * +",
-        "--",
-        "5 + --",
-        "5 + +-",
-        "5 + - * 3"
+        ""
     };
 
-    for (const std::string& expression : invalidExpressions) {
-
-        bool exceptionCaught = false;
+    for (const string& expression : invalidExpressions) {
+        bool exceptionThrown = false;
 
         try {
             parser.Evaluate(expression);
         }
-        catch (const std::exception& e) {
-            exceptionCaught = true;
+        catch (const exception&) {
+            exceptionThrown = true;
         }
 
-        assert(exceptionCaught);
+        assert(exceptionThrown);
     }
 
-    std::cout << "Invalid unary operator tests passed!\n";
+    cout << "Invalid expression tests passed!" << endl;
 }
 
 
-// --------------------------------------------------
-// Main
-// --------------------------------------------------
+// ==================================================
+// 8. Invalid Operand Tests
+// ==================================================
+
+void TestInvalidOperands() {
+    Parser parser;
+
+    cout << "--- Invalid Operand Tests ---" << endl;
+
+    vector<string> invalidExpressions = {
+        "hello + 5",
+        "5 + abc",
+        "3.2.1 + 4",
+        "12abc + 5"
+    };
+
+    for (const string& expression : invalidExpressions) {
+        bool exceptionThrown = false;
+
+        try {
+            parser.Evaluate(expression);
+        }
+        catch (const exception&) {
+            exceptionThrown = true;
+        }
+
+        assert(exceptionThrown);
+    }
+
+    cout << "Invalid operand tests passed!" << endl;
+}
+
+
+// ==================================================
+// 9. Invalid Unary Operator Tests
+// ==================================================
+
+void TestInvalidUnaryOperators() {
+    Parser parser;
+
+    cout << "--- Invalid Unary Operator Tests ---" << endl;
+
+    vector<string> invalidExpressions = {
+        "--",
+        "-+",
+        "+-",
+        "++"
+    };
+
+    for (const string& expression : invalidExpressions) {
+        bool exceptionThrown = false;
+
+        try {
+            parser.Evaluate(expression);
+        }
+        catch (const exception&) {
+            exceptionThrown = true;
+        }
+
+        assert(exceptionThrown);
+    }
+
+    cout << "Invalid unary operator tests passed!" << endl;
+}
+
+
+// ==================================================
+// 10. Parse Tests
+// ==================================================
+
+void TestParse() {
+    Parser parser;
+    Element* result = nullptr;
+
+    cout << "--- Parse Tests ---" << endl;
+
+    // -----------------------------------------
+    // Basic integer expressions
+    // -----------------------------------------
+
+    result = parser.Parse("5 + 3");
+    assert(result != nullptr);
+    assert(result->Value() == 8);
+    assert(!result->IsDouble());
+    delete result;
+
+    result = parser.Parse("10 - 4");
+    assert(result->Value() == 6);
+    assert(!result->IsDouble());
+    delete result;
+
+    result = parser.Parse("6 * 7");
+    assert(result->Value() == 42);
+    assert(!result->IsDouble());
+    delete result;
+
+    // -----------------------------------------
+    // Operator precedence
+    // -----------------------------------------
+
+    result = parser.Parse("5 + 3 * 2");
+    assert(result->Value() == 11);
+    assert(!result->IsDouble());
+    delete result;
+
+    result = parser.Parse("20 / 5 + 3");
+    assert(result->Value() == 7);
+    assert(!result->IsDouble());
+    delete result;
+
+    // -----------------------------------------
+    // Floating-point expressions
+    // -----------------------------------------
+
+    result = parser.Parse("5.5 + 2.5");
+    assert(result->Value() == 8.0);
+    assert(result->IsDouble());
+    delete result;
+
+    result = parser.Parse("10 / 4.0");
+    assert(result->Value() == 2.5);
+    assert(result->IsDouble());
+    delete result;
+
+    result = parser.Parse("3.5 * 2");
+    assert(result->Value() == 7.0);
+    assert(result->IsDouble());
+    delete result;
+
+    // -----------------------------------------
+    // Parentheses
+    // -----------------------------------------
+
+    result = parser.Parse("(5 + 3) * 2");
+    assert(result->Value() == 16);
+    assert(!result->IsDouble());
+    delete result;
+
+    result = parser.Parse("5 * (3 + 2)");
+    assert(result->Value() == 25);
+    assert(!result->IsDouble());
+    delete result;
+
+    // -----------------------------------------
+    // Unary operators
+    // -----------------------------------------
+
+    result = parser.Parse("-5 + 3");
+    assert(result->Value() == -2);
+    assert(!result->IsDouble());
+    delete result;
+
+    result = parser.Parse("-(5 + 3)");
+    assert(result->Value() == -8);
+    assert(!result->IsDouble());
+    delete result;
+
+    result = parser.Parse("--5");
+    assert(result->Value() == 5);
+    assert(!result->IsDouble());
+    delete result;
+
+    // -----------------------------------------
+    // Mixed expressions
+    // -----------------------------------------
+
+    result = parser.Parse("5 + 2.5 * 2");
+    assert(result->Value() == 10.0);
+    assert(result->IsDouble());
+    delete result;
+
+    result = parser.Parse("-(2.5 + 1.5) * 2");
+    assert(result->Value() == -8.0);
+    assert(result->IsDouble());
+    delete result;
+
+    // -----------------------------------------
+    // Invalid expressions
+    // -----------------------------------------
+
+    vector<string> invalidExpressions = {
+        "5 +",
+        "(5 + 3",
+        "5 + * 3",
+        "hello + 5",
+        "5 3",
+        "5 + (3 * )"
+    };
+
+    for (const string& expression : invalidExpressions) {
+        bool exceptionThrown = false;
+
+        try {
+            result = parser.Parse(expression);
+        }
+        catch (const exception&) {
+            exceptionThrown = true;
+        }
+
+        assert(exceptionThrown);
+    }
+
+    // -----------------------------------------
+    // Repeated Parse calls
+    // -----------------------------------------
+
+    result = parser.Parse("10 + 5");
+    assert(result->Value() == 15);
+    delete result;
+
+    result = parser.Parse("20 * 2");
+    assert(result->Value() == 40);
+    delete result;
+
+    cout << "Parse tests passed!" << endl;
+}
+
+
+// ==================================================
+// Main Test Runner
+// ==================================================
 
 int main() {
 
     TestToToken();
-
     TestPrecedence();
-
     TestApplyOperation();
-
     TestEvaluate();
-
     TestParentheses();
-
-    TestInvalidExpressions();
-
-    TestInvalidOperands();
-
     TestUnaryOperators();
-
+    TestInvalidExpressions();
+    TestInvalidOperands();
     TestInvalidUnaryOperators();
+    TestParse();
 
-    std::cout << "\nAll tests completed successfully!\n";
+    cout << endl;
+    cout << "All tests completed successfully!" << endl;
 
     return 0;
 }

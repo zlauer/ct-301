@@ -1,86 +1,116 @@
+
 #include <iostream>
-#include <iomanip>
 #include <fstream>
-#include <cstdlib>
-#include <vector>
+#include <string>
+#include <memory>
+#include <exception>
+
 #include "element.h"
-#include "operation.h"
 #include "parser.h"
+
 using namespace std;
 
-//HW3 - remove Element variables when the time calls for it?
-string op;
-// this is a string meant to hold the entire operation in order to pass into an operation() object
-string fullOperation;
 
-// citation found on HW3/doc.md under function's name openFile.
-void openFile(string fileName){
-    ifstream inFS;
+// Evaluates one expression and displays its result.
+void evaluateExpression(Parser& parser, const string& expression) {
+
+    try {
+
+        // Parse() returns a dynamically allocated Element.
+        // unique_ptr automatically deletes it when it goes out of scope.
+        unique_ptr<Element> result(parser.Parse(expression));
+
+        // Preserve the result's original numeric type when displaying it.
+        if (result->IsDouble()) {
+            cout << expression << " = "
+                 << result->DoubleValue() << endl;
+        }
+        else {
+            cout << expression << " = "
+                 << result->IntValue() << endl;
+        }
+
+    }
+    catch (const exception& error) {
+        cerr << "Error evaluating expression: "
+             << error.what() << endl;
+    }
+}
+
+
+// Reads a file and evaluates each line as a separate expression.
+void openFile(const string& fileName, Parser& parser) {
+
+    ifstream inFS(fileName);
+
+    if (!inFS.is_open()) {
+        cerr << "Error: could not open file "
+             << fileName << "." << endl;
+        return;
+    }
+
     string fileLine;
 
-    inFS.open(fileName);
+    while (getline(inFS, fileLine)) {
 
-    if(!inFS.is_open()){
-        cerr << "Error: could not open file " << fileName << "." << endl;
-    }
-
-    while (getline(inFS, fileLine))
-    {
-        // overload of argumentChecker()
-        Operation operation(fileLine);
-        std::cout << operation << endl;
+        // Each line is passed through the same parser.
+        evaluateExpression(parser, fileLine);
 
     }
-    if(!inFS.eof()){
-        cerr << "uhhh end of file error uhhh" << endl;
+
+    if (inFS.bad()) {
+        cerr << "Error reading file." << endl;
     }
 
-    //remembering to close the file
     inFS.close();
-
-
 }
 
-void argumentChecker(int count, char* arguments[]){
-    string fileName;
 
-    if(count == 2){
-        fileName = arguments[1];
-        openFile(fileName);
-    } else {
-        for (int i = 1; i < count; i++) {
-            fullOperation += arguments[i];
+// Combines command-line arguments into one expression.
+string buildExpression(int count, char* arguments[]) {
 
-            if (i < count - 1) {
-                fullOperation += " ";
-            }
+    string expression;
+
+    for (int i = 1; i < count; i++) {
+
+        expression += arguments[i];
+
+        if (i < count - 1) {
+            expression += " ";
         }
     }
-    
+
+    return expression;
 }
 
-int main(int argc, char* argv[]){
 
-    //this functionality will not be good forever...
-    if(argc < 2){
-        // end program
-        std::cerr << "Error: Not enough arguments entered." << endl;
-        exit(1);
-    }
-    else if (argc > 4)
-    {
-        std::cerr << "Error: Too many arguments entered." << endl;
-        exit(2);
+int main(int argc, char* argv[]) {
+
+    if (argc < 2) {
+        cerr << "Error: Not enough arguments entered." << endl;
+        return 1;
     }
 
-    // HW3 - functionality change
-    argumentChecker(argc, argv);
+    Parser parser;
 
-    if(!fullOperation.empty()){
-        Operation operation(fullOperation);
-        std::cout << operation << endl;
+    // File mode: calculator -f filename
+    if (string(argv[1]) == "-f") {
+
+        if (argc != 3) {
+            cerr << "Usage: calculator -f filename" << endl;
+            return 1;
+        }
+
+        openFile(argv[2], parser);
     }
 
-    
+    // Expression mode: all other arguments form an expression.
+    else {
+
+        string expression = buildExpression(argc, argv);
+
+        evaluateExpression(parser, expression);
+    }
+
     return 0;
 }

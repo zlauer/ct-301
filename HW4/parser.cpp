@@ -79,7 +79,7 @@ Element Parser::ApplyOperation(const Element& lhs, const Element& rhs, char op){
 
 
 
-double Parser::Evaluate(const std::string& expression) {
+Element Parser::EvaluateElement(const std::string& expression) {
 
     bool expectOperand = true;
 
@@ -260,15 +260,18 @@ double Parser::Evaluate(const std::string& expression) {
         throw std::runtime_error("Invalid expression");
     }
 
-    return operands.top().Value();
+    return operands.top();
+}
+
+double Parser::Evaluate(const std::string& expression) {
+    return EvaluateElement(expression).Value();
 }
 
 
 
-Element* Parser::Parse(const string& equationStr){
-    this->fullStr = equationStr;
-    ToToken(fullStr);
+Element* Parser::Parse(const string& equationStr) {
+    Element result = EvaluateElement(equationStr);
 
-    return nullptr;
+    return new Element(result);
 }
 

@@ -28,5 +28,6 @@ class Parser{
         int Precedence(const std::string& op);
         Element ApplyOperation(const Element& lhs, const Element& rhs, char op);
         double Evaluate(const std::string& expression);
+        Element EvaluateElement(const std::string& expression);
 };
 #endif
