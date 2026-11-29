@@ -22,7 +22,7 @@ OBJ = element.o operation.o parser.o
 #Update this with your first and last name
 TARNAME = zoe_lauer
 
-GUI_SRC = GUI/main.cpp GUI/calculator.cpp
+GUI_SRC = GUI/main.cpp GUI/calculatorwindow.cpp
 GUI_HEADER = GUI/calculatorwindow.h
 GUI_TARGET = calculator_gui
 # Target Name. This will be the name of the executable created by running "Make"
@@ -65,4 +65,4 @@ debug: $(SRC)
 package:
 #	tar -c Makefile $(SRC) -f $(HWNUM)_$(TARNAME).tar
 # 	Uncomment the Below line when you add headerfiles and comment out the above line
-	tar -c Makefile $(SRC) $(HEADER) -f $(HWNUM)_$(TARNAME).tar 
+	tar -c Makefile $(SRC) $(HEADER) $(GUI_SRC) $(GUI_HEADER) -f $(HWNUM)_$(TARNAME).tar 
