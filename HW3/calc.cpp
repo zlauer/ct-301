@@ -8,103 +8,8 @@ using namespace std;
 
 //HW3 - remove Element variables when the time calls for it?
 string op;
-Element rightElement;
-Element leftElement;
-Element result;
-
-void toElementRight(string newVal){
-    rightElement = Element(newVal);
-}
-
-void toElementRight(int newVal){
-    rightElement = Element(newVal);
-}
-
-void toElementRight(double newVal){
-    rightElement = Element(newVal);
-}
-
-void toElementLeft(string newVal){
-    leftElement = Element(newVal);
-}
-
-void toElementLeft(int newVal){
-    leftElement = Element(newVal);
-}
-
-void toElementLeft(double newVal){
-    leftElement = Element(newVal);
-}
-
-Element evaluateExpression(string op){
-    Element solution;
-    switch (op.at(0))
-    {
-    case '+':
-        solution = leftElement + rightElement;
-        break;
-    
-    case '-':
-        solution = leftElement - rightElement;
-        break;
-    
-    case '*':
-        solution = leftElement * rightElement;
-        break;
-    
-    case '/':
-        if(leftElement.Value() == 0){
-            std::cerr << "Error: cannot divide by zero." << endl;
-            exit(4);
-        }
-        solution = leftElement / rightElement;
-        break;
-    
-    case '%':
-        solution = leftElement % rightElement;
-        break; 
-    default:
-        break;
-    }
-    
-    cout << solution.Value() << endl;
-    
-    return solution;
-}
-
-void outputMessage(){
- 
-    std::cout << leftElement.Value() << " ";
-    std::cout << op << " ";
-    std::cout << rightElement.Value() << " ";
-    std::cout << "= ";
-    evaluateExpression(op);
-}
-
-// citation found on HW3/doc.md for AI usage under argumentChecker(string) 
-void argumentChecker(string line){
-    string right;
-    string left;
-    string ope;
-
-    std::stringstream ss(line);
-    std::string word;
-    
-    std::vector<std::string> lineSeperated;
-
-    while (ss >> word) {
-        lineSeperated.push_back(word);
-    }
-    
-    left = lineSeperated[0];
-    ope = lineSeperated[1];
-    right = lineSeperated[2];
-
-    toElementRight(right);
-    op = ope;
-    toElementLeft(left);
-
-}
+// this is a string meant to hold the entire operation in order to pass into an operation() object
+string fullOperation;
 
 // citation found on HW3/doc.md under function's name openFile.
 void openFile(string fileName){
@@ -120,9 +25,7 @@ void openFile(string fileName){
     while (getline(inFS, fileLine))
     {
         // overload of argumentChecker()
-        argumentChecker(fileLine);
-
-        outputMessage();
+        fullOperation = fileLine;
 
     }
     if(!inFS.eof()){
@@ -136,32 +39,21 @@ void openFile(string fileName){
 }
 
 void argumentChecker(int count, char* arguments[]){
-    string right;
-    string left;
-    string ope;
     string fileName;
 
     if(count == 2){
         fileName = arguments[1];
         openFile(fileName);
     } else {
-        left = arguments[1];
-        ope = arguments[2];
-        right = arguments[3];
-        // instead -- taking the two elements and passing them into elements from Here
-        // toElement(left); -- only seems to be really meant to affect one of the elements in the overall problem instead of both
-        toElementRight(right);
-        op = ope;
-        toElementLeft(left);
+        fullOperation = arguments;
         
     }
     
 }
 
 int main(int argc, char* argv[]){
-    // main(haha) goal for this is to check if there's anything other
-    // than the calculator executable in order to pass it further on
 
+    //this functionality will not be good forever...
     if(argc < 2){
         // end program
         std::cerr << "Error: Not enough arguments entered." << endl;
@@ -172,12 +64,11 @@ int main(int argc, char* argv[]){
         std::cerr << "Error: Too many arguments entered." << endl;
         exit(2);
     }
-    
+
+    // HW3 - functionality change
     argumentChecker(argc, argv);
 
-    if (argc == 4) {
-        outputMessage();
-    }
+    Operation(fullOperation);
     
     return 0;
 }

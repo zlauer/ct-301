@@ -2,6 +2,7 @@
 #include <cstdlib>
 #include <stdexcept>
 #include <utility>
+#include <iosfwd>
 
 #include "element.h"
 #include "operation.h"
@@ -46,6 +47,15 @@ Operation& Operation::operator=(Operation other){
     swap(fullStr, other.fullStr);
 
     return *this;
+}
+
+std::ostream& operator<<(std::ostream& os, const Operation& operation){
+    os << "(" << operation.leftElem->Value() <<
+        operation.op <<
+        operation.rightElem->Value() << ")"
+        << std::endl;
+    
+    return os;
 }
 
 void Operation::toToken(){

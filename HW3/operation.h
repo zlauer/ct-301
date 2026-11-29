@@ -1,6 +1,7 @@
 #ifndef OPERATION_H_INCLUDED
 #define OPERATION_H_INCLUDED
 
+#include <iostream>
 #include "element.h"
 
 class Operation : public Element{
@@ -22,8 +23,10 @@ class Operation : public Element{
         Operation(const std::string& element);
         Operation(const Element& leftElem, char op, const Element& rightElem);
         Operation(const Operation& other);
-        Operation& operator=(Operation);
         ~Operation() override;
+
+        Operation& operator=(Operation);
+        friend std::ostream& operator<<(std::ostream& os, const Operation& operation);
 
         double Value() const override;
         int IntValue() const override;
