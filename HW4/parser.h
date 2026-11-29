@@ -6,6 +6,9 @@
 #include <vector>
 
 #include "element.h"
+#include "operation.h"
+
+using namespace std;
 
 class Parser{
 
@@ -23,7 +26,7 @@ class Parser{
 
         std::vector<std::string> ToToken(const std::string& expression);
         int Precedence(const std::string& op);
-        //double ApplyOperation(double lhs, double rhs, const std::string& op);
+        Element ApplyOperation(const Element& lhs, const Element& rhs, char op);
         double Evaluate(const std::string& expression);
 };
 #endif

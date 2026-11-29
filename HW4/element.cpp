@@ -397,14 +397,7 @@ int Element::IntValue() const{
 }
 
 bool Element::IsDouble() const{
-    //this implementation is geared toward the Element(string)
-    // i reached for help with this -- I used AI for the contents of the if statement
-    if(strVal.find('.') == std::string::npos){
-        /* considering i asked for help on this portion i figure it would be helpful
-            to kind of demonstrate understanding -- std::string::npos is no position */
-        return false;
-    }
-    return true;
+   return type_ == ElementType::DOUBLE;
 }
 // i might need to come back to tis to add more functionality differences...
 

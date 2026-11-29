@@ -59,14 +59,71 @@ int Parser::Precedence(const std::string& op){
     return -1;
 }
 
-/*double Parser::ApplyOperation(double lhs, double rhs, const std::string& op){
-     throw std::logic_error("not implemented");
-}*/
+Element Parser::ApplyOperation(const Element& lhs, const Element& rhs, char op){
+     Operation calculation(lhs, op, rhs);
+
+    if (calculation.IsDouble())
+    {
+        return Element(calculation.DoubleValue());
+    }
+
+    return Element(calculation.IntValue());
+}
 
 double Parser::Evaluate(const std::string& expression){
-    this->testStr = expression;
+    std::vector<string> tokens = ToToken(expression);
+    while (!operands.empty()){ operands.pop(); }
 
-    return 0.0;
+    while (!operators.empty()){ operators.pop(); }
+
+    for (const std::string& token : tokens){
+        if(Precedence(token) != -1){
+            while (!operators.empty() && Precedence(std::string(1, operators.top())) >= Precedence(token))
+            {
+                if (operands.size() < 2){ throw std::runtime_error("Insufficient operands"); }
+
+                char op = operators.top();
+                operators.pop();
+
+                Element rhs(operands.top());
+                operands.pop();
+
+                Element lhs(operands.top());
+                operands.pop();
+
+                Element result = ApplyOperation(lhs, rhs, op);
+                operands.push(result);
+            }
+
+            char operate = token.at(0);
+            this->operators.push(operate);
+
+            }else{
+                Element operand(token);
+                this->operands.push(operand);
+            }
+    }
+
+    while (!operators.empty()){
+        if (operands.size() < 2){ throw std::runtime_error("Insufficient operands"); }
+        char op = operators.top();
+        operators.pop();
+
+        Element rhs(operands.top());
+        operands.pop();
+
+        Element lhs(operands.top());
+        operands.pop();
+
+        Element result = ApplyOperation(lhs, rhs, op);
+        operands.push(result);
+    }
+
+    if (operands.size() != 1){
+    throw std::runtime_error("Invalid expression");
+    }
+
+    return operands.top().Value();
 }
 
 Element* Parser::Parse(const string& equationStr){
