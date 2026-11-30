@@ -9,6 +9,9 @@
 #include <QMenu>
 #include <QFile>
 #include <QDebug>
+#include <QDesktopServices>
+#include <QUrl>
+#include <QMessageBox>
 
 #include "calculatorwindow.h"
 #include "../parser.h"
@@ -21,12 +24,6 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
     setWindowTitle("calculator");
     resize(400, 500);
 
-    QComboBox *themeSelector = new QComboBox(this);
-
-    themeSelector->addItem("Witchy");
-    themeSelector->addItem("Light");
-    themeSelector->addItem("Midnight");
-
     // Create the display
     display = new QLineEdit(this);
 
@@ -38,18 +35,22 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
     QToolBar *toolBar = new QToolBar(this);
     QMenu *appearanceMenu = new QMenu("Appearance", this);
+    QMenu *funMenu = new QMenu("Function", this);
 
 
     mainLayout->addWidget(toolBar);
 
     toolBar->addAction(appearanceMenu->menuAction());
+    toolBar->addAction(funMenu->menuAction());
 
     /* adding actions for toolbar? */
-    QAction *darkAction = appearanceMenu->addAction("Dark");
     QAction *lightAction = appearanceMenu->addAction("Light");
+    QAction *pinkAction = appearanceMenu->addAction("Pink");
     QAction *midnightAction = appearanceMenu->addAction("Midnight");
+    QAction *obnoxiousAction = appearanceMenu->addAction("Eye Sore");
 
-    mainLayout->addWidget(themeSelector);
+    /*fun bar*/
+    QAction *youtubeAction = funMenu->addAction("Watch a Video");
 
     mainLayout->addWidget(display);
 
@@ -220,15 +221,31 @@ connect(button_close, &QPushButton::clicked, this,
             EqualButtonClicked();
         });
 
+/*      EVENT:  FUN STUFF!      */
+connect(youtubeAction, &QAction::triggered, this,
+    [this]() {
+        QString videoURL = "https://www.youtube.com/watch?v=VIDEO_ID";
+
+        QMessageBox::information(
+            this,
+            "Calculator Tutorial",
+            "Open this link in your local browser:\n\n" + videoURL
+        );
+    });
+
 /*      EVENT:  THEME PICKED        */
-connect(darkAction, &QAction::triggered, this,
-    [this]() { ChangeTheme("witchy"); });
+connect(midnightAction, &QAction::triggered, this,
+    [this]() { ChangeTheme("midnight"); });
 
 connect(lightAction, &QAction::triggered, this,
     [this]() { ChangeTheme("light"); });
 
-connect(midnightAction, &QAction::triggered, this,
-    [this]() { ChangeTheme("midnight"); });
+connect(pinkAction, &QAction::triggered, this,
+    [this]() { ChangeTheme("pink"); });
+
+connect(obnoxiousAction, &QAction::triggered, this,
+    [this]() { ChangeTheme("obnoxious"); });
+
 
     ChangeTheme("light");
 }
@@ -340,4 +357,8 @@ void CalculatorWindow::ChangeTheme(const QString &theme)
     {
         qWarning() << "Unable to load theme:" << theme;
     }
+}
+
+void CalculatorWindow::FunMenu(){
+
 }

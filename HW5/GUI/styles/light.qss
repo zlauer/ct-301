@@ -6,7 +6,7 @@ QWidget {
 }
 
 QToolBar {
-    background-color: #E2E8F0;
+    background-color: #F1F5F9;
     border: none;
 }
 

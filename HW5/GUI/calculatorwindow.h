@@ -20,6 +20,7 @@ private:
     void EqualButtonClicked();
     void UnaryButtonClicked();
     void ChangeTheme(const QString &theme);
+    void FunMenu();
 
 public:
     CalculatorWindow(QWidget *parent = nullptr);

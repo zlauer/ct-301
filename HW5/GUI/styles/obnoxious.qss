@@ -1,0 +1,41 @@
+
+QWidget {
+   background-color: #ece359;
+    opacity: 0.8;
+    font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif
+}
+
+QToolBar {
+    background-color: #E8AEC1;
+    border: none;
+}
+
+QPushButton {
+    background-color:#4ecdc4;
+    color: #cf2ca9;
+    border: 1px solid #cf2ca9;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 18px;
+}
+
+QPushButton:hover {
+    background-color: #ff6b6b;
+    border: 1px solid #4ecdc4;
+    color:#4ecdc4;
+}
+
+QLineEdit {
+    background-color: #F0CBCF;
+    color: #7B2D5B;
+    border: 1px solid #f38daf;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 24px;
+}
+
+QMenu {
+    background-color: #F0CBCF;
+    color: #a32e47;
+}
+    
