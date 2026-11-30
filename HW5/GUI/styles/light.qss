@@ -2,6 +2,7 @@
 QWidget {
     background-color: #F1F5F9;
     color: #1E293B;
+    font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
 }
 
 QToolBar {

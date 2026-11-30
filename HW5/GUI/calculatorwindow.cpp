@@ -23,7 +23,7 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
 
     QComboBox *themeSelector = new QComboBox(this);
 
-    themeSelector->addItem("Dark");
+    themeSelector->addItem("Witchy");
     themeSelector->addItem("Light");
     themeSelector->addItem("Midnight");
 
@@ -222,7 +222,7 @@ connect(button_close, &QPushButton::clicked, this,
 
 /*      EVENT:  THEME PICKED        */
 connect(darkAction, &QAction::triggered, this,
-    [this]() { ChangeTheme("dark"); });
+    [this]() { ChangeTheme("witchy"); });
 
 connect(lightAction, &QAction::triggered, this,
     [this]() { ChangeTheme("light"); });
@@ -230,7 +230,7 @@ connect(lightAction, &QAction::triggered, this,
 connect(midnightAction, &QAction::triggered, this,
     [this]() { ChangeTheme("midnight"); });
 
-    ChangeTheme("dark");
+    ChangeTheme("light");
 }
 
 void CalculatorWindow::NumberButtonClicked(const QString &number)
