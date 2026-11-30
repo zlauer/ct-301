@@ -3,6 +3,7 @@
 
 #include <QWidget>
 #include <QLineEdit>
+#include <QComboBox>
 
 
 class CalculatorWindow : public QWidget
@@ -17,6 +18,8 @@ private:
     void OperatorButtonClicked(const QString &op);
     void ClearButtonClicked();
     void EqualButtonClicked();
+    void UnaryButtonClicked();
+    void ChangeTheme(const QString &theme);
 
 public:
     CalculatorWindow(QWidget *parent = nullptr);

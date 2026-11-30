@@ -3,14 +3,29 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QGridLayout>
+#include <QComboBox>
+#include <QToolBar>
+#include <QAction>
+#include <QMenu>
+#include <QFile>
+#include <QDebug>
 
 #include "calculatorwindow.h"
+#include "../parser.h"
+#include "../element.h"
+#include "../operation.h"
 
 CalculatorWindow::CalculatorWindow(QWidget *parent)
     : QWidget(parent)
 {
-    setWindowTitle("My Calculator");
+    setWindowTitle("calculator");
     resize(400, 500);
+
+    QComboBox *themeSelector = new QComboBox(this);
+
+    themeSelector->addItem("Dark");
+    themeSelector->addItem("Light");
+    themeSelector->addItem("Midnight");
 
     // Create the display
     display = new QLineEdit(this);
@@ -18,8 +33,23 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
     display->setPlaceholderText("Enter an expression...");
     display->setReadOnly(true);
 
+    
     // Create the main vertical layout
     QVBoxLayout *mainLayout = new QVBoxLayout(this);
+    QToolBar *toolBar = new QToolBar(this);
+    QMenu *appearanceMenu = new QMenu("Appearance", this);
+
+
+    mainLayout->addWidget(toolBar);
+
+    toolBar->addAction(appearanceMenu->menuAction());
+
+    /* adding actions for toolbar? */
+    QAction *darkAction = appearanceMenu->addAction("Dark");
+    QAction *lightAction = appearanceMenu->addAction("Light");
+    QAction *midnightAction = appearanceMenu->addAction("Midnight");
+
+    mainLayout->addWidget(themeSelector);
 
     mainLayout->addWidget(display);
 
@@ -45,6 +75,8 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
     QPushButton *button_clear = new QPushButton("C");
     QPushButton *button_unary = new QPushButton("+/-");
     QPushButton *button_dec = new QPushButton(".");
+    QPushButton *button_open = new QPushButton("(");
+    QPushButton *button_close = new QPushButton(")");
 
 
     // Create the button grid
@@ -62,15 +94,17 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
     buttonLayout->addWidget(button_0, 3, 1);
 
     buttonLayout->addWidget(button_add, 0, 3);
-    buttonLayout->addWidget(button_sub, 0, 4);
-    buttonLayout->addWidget(button_mul, 1, 3);
-    buttonLayout->addWidget(button_div, 1, 4);
-    buttonLayout->addWidget(button_mod, 2, 3);
+    buttonLayout->addWidget(button_sub, 1, 3);
+    buttonLayout->addWidget(button_mul, 2, 3);
+    buttonLayout->addWidget(button_div, 3, 3);
+    buttonLayout->addWidget(button_mod, 4, 3);
     
-    buttonLayout->addWidget(button_eq, 2, 4);
-    buttonLayout->addWidget(button_unary, 3, 0);
-    buttonLayout->addWidget(button_dec, 3, 2);
-    buttonLayout->addWidget(button_clear, 3, 3);
+    buttonLayout->addWidget(button_eq, 4, 1);
+    buttonLayout->addWidget(button_unary, 5, 3);
+    buttonLayout->addWidget(button_dec, 4, 0);
+    buttonLayout->addWidget(button_clear, 4, 2);
+    buttonLayout->addWidget(button_open, 3, 0);
+    buttonLayout->addWidget(button_close, 3, 2);
 
 
     // Add the button grid to the main layout
@@ -133,6 +167,12 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
             NumberButtonClicked(".");
         });
 
+    connect(button_open, &QPushButton::clicked, this,
+    [this]() { NumberButtonClicked("("); });
+
+connect(button_close, &QPushButton::clicked, this,
+    [this]() { NumberButtonClicked(")"); });
+
 /*          EVENT:  OPERATOR BUTTON CLICKED     */
 
     connect(button_add, &QPushButton::clicked,
@@ -160,6 +200,7 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
             OperatorButtonClicked("%");
         });
 
+
 /*      EVENT:  CLEAR BUTTON CLICKED        */
 
         connect(button_clear, &QPushButton::clicked,
@@ -167,23 +208,39 @@ CalculatorWindow::CalculatorWindow(QWidget *parent)
             ClearButtonClicked();
         });
 
+/*      EVENT:  UNARY BUTTON CLICKED        */
+        connect(button_unary, &QPushButton::clicked,
+        this, [this]() {
+            UnaryButtonClicked();
+        });
+
 /*      EVENT:  EQUAL BUTTON CLICKED        */
         connect(button_eq, &QPushButton::clicked,
         this, [this]() {
             EqualButtonClicked();
         });
+
+/*      EVENT:  THEME PICKED        */
+connect(darkAction, &QAction::triggered, this,
+    [this]() { ChangeTheme("dark"); });
+
+connect(lightAction, &QAction::triggered, this,
+    [this]() { ChangeTheme("light"); });
+
+connect(midnightAction, &QAction::triggered, this,
+    [this]() { ChangeTheme("midnight"); });
+
+    ChangeTheme("dark");
 }
 
 void CalculatorWindow::NumberButtonClicked(const QString &number)
 {
-    display->setText(display->text() + number);
     equation.append(number);
     display->setText(equation);
 }
 
 void CalculatorWindow::OperatorButtonClicked(const QString &op)
 {
-    display->setText(display->text() + " " + op + " ");
     equation.append(" " + op + " ");
     display->setText(equation);
 }
@@ -193,11 +250,94 @@ void CalculatorWindow::ClearButtonClicked(){
     equation = "";
 }
 
-void CalculatorWindow::EqualButtonClicked(){
+void CalculatorWindow::UnaryButtonClicked()
+{
+    // Don't do anything if the expression is empty.
+    if (equation.isEmpty())
+        return;
+
+    // Start at the end of the expression and work backward.
+    for (int i = equation.length() - 1; i >= 0; i--)
+    {
+        // Find the space separating the last number from the operator.
+        if (equation.at(i) == ' ')
+        {
+            // Determine whether the last number is already negative.
+            if (equation.at(i + 1) == '-')
+            {
+                // Remove the existing negative sign.
+                equation.remove(i + 1, 1);
+            }
+            else
+            {
+                // Insert a negative sign before the last number.
+                equation.insert(i + 1, '-');
+            }
+
+            // We've modified the last number, so stop searching.
+            break;
+        }
+
+        // Handle an expression where the entire expression is one number.
+        if (i == 0)
+        {
+            if (equation.at(0) == '-')
+            {
+                equation.remove(0, 1);
+            }
+            else
+            {
+                equation.insert(0, '-');
+            }
+        }
+    }
+
+    // Update the calculator display.
+    display->setText(equation);
+}
+
+void CalculatorWindow::EqualButtonClicked()
+{
+    // Convert the equation into a standard C++ string
     std::string solution = equation.toStdString();
 
-    Parser parsed(solution);
+    // Create the parser
+    Parser parsed;
 
-    QString output = QString::fromStdString(solution);
-    display->setText(output.Value());
+    // Evaluate the expression and manage the returned pointer
+    std::unique_ptr<Element> result(parsed.Parse(solution));
+
+    // Convert the result into a QString
+    QString output;
+
+    if (result->IsDouble())
+    {
+        output = QString::number(result->DoubleValue(), 'g', 15);
+    }
+    else
+    {
+        output = QString::number(result->IntValue());
+    }
+
+    // Display the result
+    display->setText(output);
+
+    // Store the result for subsequent calculations
+    equation = output;
+    resultDisplayed = true;
+}
+
+void CalculatorWindow::ChangeTheme(const QString &theme)
+{
+    QFile styleFile("GUI/styles/" + theme + ".qss");
+
+    if (styleFile.open(QFile::ReadOnly | QFile::Text))
+    {
+        setStyleSheet(styleFile.readAll());
+        styleFile.close();
+    }
+    else
+    {
+        qWarning() << "Unable to load theme:" << theme;
+    }
 }
